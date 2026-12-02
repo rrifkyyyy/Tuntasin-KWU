@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tuntasin — Asisten Deadline & Jadwal HIMA Tekpend UNNES</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#1D4ED8',
+              dark: '#1E3A8A',
+              light: '#EFF6FF',
+              amber: '#F59E0B',
+              amberLight: '#FEF3C7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar ringan agar tampilan mobile tetap bersih */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideDownBounce {
+      0% { transform: translateY(-120%); opacity: 0; }
+      70% { transform: translateY(6px); opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-wa-notif {
+      animation: slideDownBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.08); opacity: 0; }
+      100% { transform: scale(1.08); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-200/80 text-slate-900 antialiased selection:bg-blue-200 selection:text-blue-900 min-h-screen flex flex-col items-center justify-center sm:py-4">
+
+  <!-- Banner Konteks Presentasi (Hanya tampil di layar desktop/tablet di luar frame HP) -->
+  <div class="hidden sm:flex items-center justify-between w-full max-w-[420px] mb-2.5 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow-sm border border-slate-200/80 text-xs text-slate-600">
+    <span class="font-semibold text-blue-700 flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+      MVP Prototype • UTS Kewirausahaan
+    </span>
+    <span class="text-slate-500 font-medium">Tekpend UNNES Sem 3</span>
+  </div>
+
+  <!-- Container Utama Mobile-First (Full di HP, Frame Ponsel Modern di Desktop) -->
+  <div id="app-shell" class="relative w-full sm:max-w-[420px] h-[100dvh] sm:h-[830px] sm:max-h-[90vh] bg-slate-50 sm:rounded-[2.75rem] sm:border-[10px] sm:border-slate-900 sm:shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] flex flex-col overflow-hidden">
+
+    <!-- Status Bar Ponsel Simulasi (Tampil di Desktop) -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2.5 pb-1 bg-blue-700 text-white text-[11px] font-semibold select-none shrink-0">
+      <span id="clock-display">19.45</span>
+      <div class="w-20 h-4 bg-slate-950 rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <span>5G</span>
+        <div class="w-5 h-2.5 border border-white/80 rounded-sm p-0.5 flex items-center">
+          <div class="w-3.5 h-full bg-amber-400 rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SIMULASI POP-UP NOTIFIKASI WHATSAPP ANTI-DIABAIKAN (Overlay Atas)
+         ===================================================================== -->
+    <div id="wa-notification-banner" class="hidden absolute top-3 sm:top-9 left-3 right-3 z-50 animate-wa-notif">
+      <div class="bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700/80">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-sm">
+              <!-- Ikon Chat WA -->
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+            </span>
+            <div>
+              <p class="text-xs font-bold text-emerald-400 leading-none">WhatsApp • Tuntasin Bot</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Pengingat Anti-Begadang • Baru saja</p>
+            </div>
+          </div>
+          <button onclick="hideWaNotification()" class="text-slate-400 hover:text-white p-1 rounded-lg text-xs" aria-label="Tutup notifikasi">✕</button>
+        </div>
+        <p id="wa-notif-body" class="text-xs sm:text-[13px] text-slate-100 leading-relaxed mb-3 font-medium">
+          ⚠️ H-6 Jam Deadline Evaluasi Pembelajaran! Cicil 20 menit sekarang biar nggak begadang sampai jam 2 pagi.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="handleWaActionNow()" class="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition active:scale-95 flex items-center justify-center gap-1.5 shadow">
+            <span>⚡ Kerjakan Sekarang</span>
+          </button>
+          <button onclick="handleWaSnooze()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-600 transition active:scale-95">
+            ⏰ Ingatkan 30 Mnt Lagi
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TOAST NOTIFICATION IN-APP (Pengganti alert())
+         ===================================================================== -->
+    <div id="toast-container" class="pointer-events-none fixed sm:absolute bottom-20 left-3 right-3 z-40 flex flex-col items-center gap-2"></div>
+
+    <!-- =====================================================================
+         HEADER APLIKASI (Sapaan, Target Tidur & Filter Energi)
+         ===================================================================== -->
+    <header class="bg-gradient-to-br from-blue-700 via-blue-700 to-blue-900 text-white px-4 pt-3.5 pb-4 rounded-b-3xl shadow-md shrink-0">
+      <!-- Baris Atas: Sapaan & Tombol Simulasi Pengingat WA -->
+      <div class="flex items-start justify-between gap-2 mb-2.5">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[10px] font-bold tracking-wide uppercase">
+              Tuntasin MVP
+            </span>
+            <span id="snooze-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-semibold">
+              ⏰ Snooze 30m
+            </span>
+          </div>
+          <h1 class="font-display font-extrabold text-base sm:text-lg tracking-tight mt-1 leading-snug">
+            Halo, Mahasiswa Tekpend UNNES 👋
+          </h1>
+        </div>
+        <!-- Tombol Trigger Simulasi Pengingat WA -->
+        <button onclick="triggerWaReminder()" class="shrink-0 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-white text-[11px] font-semibold flex items-center gap-1.5 transition shadow-sm" title="Uji Notifikasi WhatsApp Anti-Diabaikan">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+          </span>
+          <span>Simulasi WA</span>
+        </button>
+      </div>
+
+      <!-- Status Waktu Tidur Target -->
+      <div class="flex items-center justify-between bg-blue-950/50 border border-blue-400/25 rounded-xl px-3 py-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-sm">🌙</span>
+          <div>
+            <p class="text-[11px] font-bold text-amber-300 leading-tight">Target Tidur: 22.30 WIB • Anti-Begadang</p>
+            <p id="sleep-estimate-text" class="text-[10px] text-blue-100 mt-0.5">Estimasi selesai tugas hari ini: 21.15 WIB (Aman!)</p>
+          </div>
+        </div>
+        <span id="sleep-status-pill" class="px-2 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold">
+          AMAN
+        </span>
+      </div>
+
+      <!-- Filter Cepat Kondisi Energi Saat Ini -->
+      <div>
+        <p class="text-[10px] uppercase tracking-wider text-blue-200 font-semibold mb-1.5">Kondisi Energi Kamu Sekarang:</p>
+        <div class="grid grid-cols-2 gap-1.5 bg-blue-950/60 p-1 rounded-xl border border-blue-500/30">
+          <button id="btn-energy-full" onclick="setEnergyMode('full')" class="py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-amber-400 text-slate-950 shadow-sm">
+            <span>⚡ Energi Full</span>
+          </button>
+          <button id="btn-energy-tired" onclick="setEnergyMode('tired')" class="py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-blue-100 hover:bg-white/10">
+            <span>😴 Capek Habis Rapat HIMA</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         KONTEN UTAMA (Scrollable Area per Tab)
+         ===================================================================== -->
+    <main id="main-scroll-area" class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
+
+      <!-- ===================================================================
+           TAB 1: BERANDA (Auto-Prioritas "Kerjain Ini Dulu!" & Daftar Tugas)
+           =================================================================== -->
+      <section id="tab-beranda" class="space-y-4">
+
+        <!-- KARTU SOROTAN UTAMA: "KERJAIN INI DULU!" -->
+        <div id="hero-priority-card" class="relative overflow-hidden rounded-2xl bg-white border-2 border-amber-400 shadow-md p-4 transition-all">
+          <!-- Aksen sudut -->
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold tracking-wide uppercase">
+              🎯 Kerjain Ini Dulu!
+            </span>
+            <span id="hero-reason-badge" class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">
+              Deadline Terdekat
+            </span>
+          </div>
+
+          <!-- Konten Tugas Prioritas Dinamis -->
+          <div id="hero-task-content">
+            <!-- Diisi otomatis oleh renderApp() -->
+          </div>
+        </div>
+
+        <!-- Bar Aksi Cepat: Input WA & Pengingat -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="switchTab('input-wa')" class="p-3 rounded-2xl bg-blue-50 hover:bg-blue-100 active:scale-[0.98] border border-blue-200 text-left transition flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900 leading-tight">Tempel Chat WA</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Input kilat tanpa ketik</p>
+            </div>
+          </button>
+
+          <button onclick="switchTab('jadwal-hima')" class="p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-[0.98] border border-amber-200 text-left transition flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900 leading-tight">Jadwal + HIMA</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Atur rapat mendadak</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Daftar Tugas Kuliah Semester 3 (Terurut Otomatis) -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <h2 class="font-display font-bold text-sm text-slate-900">Antrean Tugas Kuliah</h2>
+              <p class="text-[11px] text-slate-500">Diurutkan otomatis sesuai deadline & energimu</p>
+            </div>
+            <span id="task-counter-badge" class="px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 text-[11px] font-bold">
+              3 Aktif
+            </span>
+          </div>
+
+          <div id="task-list-container" class="space-y-2.5">
+            <!-- Daftar kartu tugas di-render oleh JavaScript -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================================================================
+           TAB 2: INPUT KILAT DARI CHAT WA (Anti-Ribet / Input Minimal)
+           =================================================================== -->
+      <section id="tab-input-wa" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">💬</span>
+            <div>
+              <h2 class="font-display font-bold text-sm text-slate-900">Input Kilat dari Chat WA</h2>
+              <p class="text-[11px] text-slate-500">Solusi N1 & N3: Info tugas di grup WA tidak tertimbun lagi</p>
+            </div>
+          </div>
+
+          <!-- Tombol Demo 1-Klik untuk Presentasi Kelas -->
+          <div class="mt-3 mb-3">
+            <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Demo Cepat (Klik untuk isi otomatis pesan WA):</p>
+            <div class="grid grid-cols-1 gap-2">
+              <button onclick="fillWaPreset(1)" class="w-full text-left p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-blue-800">📋 Contoh 1: Chat Komting (Desain Pembelajaran)</p>
+                  <p class="text-[10px] text-slate-600 truncate max-w-[260px]">"Teman-teman tugas RPP Digital dikumpulkan BESOK jam 21.00..."</p>
+                </div>
+                <span class="text-xs font-bold text-blue-700 shrink-0">Pakai →</span>
+              </button>
+
+              <button onclick="fillWaPreset(2)" class="w-full text-left p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-amber-900">🎬 Contoh 2: Chat Dosen (Media Audio/Video)</p>
+                  <p class="text-[10px] text-slate-600 truncate max-w-[260px]">"Unggah naskah & revisi video pembelajaran maksimal LUSA 23.59..."</p>
+                </div>
+                <span class="text-xs font-bold text-amber-800 shrink-0">Pakai →</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Textarea Tempel Pesan WA -->
+          <label for="wa-raw-input" class="block text-xs font-bold text-slate-700 mb-1">Tempel Pesan Pengumuman WA Dosen / Komting:</label>
+          <textarea id="wa-raw-input" rows="4" placeholder="Contoh: Teman-teman tugas Evaluasi Pembelajaran dikumpulkan besok jam 21.00 WIB di Elena ya..." class="w-full rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 p-3 text-xs text-slate-800 leading-relaxed outline-none transition"></textarea>
+
+          <button onclick="parseWaMessage()" class="mt-3 w-full py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-700/20 transition flex items-center justify-center gap-2">
+            <span>✨ Ekstrak Otomatis Tanpa Formulir Panjang</span>
+          </button>
+        </div>
+
+        <!-- Panel Hasil Ekstraksi Otomatis -->
+        <div id="wa-parsed-preview" class="hidden bg-white rounded-2xl p-4 border-2 border-emerald-500 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+              ✓ Berhasil Diekstrak Otomatis
+            </span>
+            <span class="text-[10px] text-slate-400">Siap masuk jadwal</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">Tugas:</span>
+              <span id="parsed-title" class="font-bold text-slate-900 text-right">-</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">Mata Kuliah:</span>
+              <span id="parsed-course" class="font-semibold text-blue-700 text-right">-</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">Deadline Terdeteksi:</span>
+              <span id="parsed-deadline" class="font-bold text-amber-700 text-right">-</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">Rekomendasi Cicilan:</span>
+              <span id="parsed-effort" class="font-semibold text-slate-700 text-right">-</span>
+            </div>
+          </div>
+
+          <button onclick="confirmAddParsedTask()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow transition flex items-center justify-center gap-1.5">
+            <span>➕ Simpan & Hitung Ulang Prioritas</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 3: JADWAL GABUNGAN KULIAH & HIMA (Solusi N2)
+           =================================================================== -->
+      <section id="tab-jadwal-hima" class="hidden space-y-4">
+        <!-- Kartu Aksi Utama Solusi N2 -->
+        <div class="bg-gradient-to-r from-amber-500 to-amber-400 rounded-2xl p-4 text-slate-950 shadow-md">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-md bg-slate-950/10 text-slate-950 text-[10px] font-extrabold uppercase">Solusi Masalah N2</span>
+              <h2 class="font-display font-extrabold text-base mt-1 leading-tight">Jadwal Kuliah & HIMA Satu Pintu</h2>
+              <p class="text-xs text-slate-900/85 mt-0.5">Ada agenda organisasi tiba-tiba? Geser jadwal belajar otomatis tanpa ketik ulang.</p>
+            </div>
+          </div>
+
+          <button onclick="openSuddenHimaModal()" class="mt-2 w-full py-3 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <span>🚨 Ada Rapat HIMA Mendadak</span>
+          </button>
+        </div>
+
+        <!-- Banner Info Penyesuaian Otomatis (Muncul setelah Rapat HIMA Mendadak diklik) -->
+        <div id="hima-reschedule-alert" class="hidden bg-blue-50 border border-blue-300 rounded-2xl p-3.5 text-xs text-blue-950 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-blue-800 flex items-center gap-1.5">✨ Jadwal Belajar Otomatis Disesuaikan!</span>
+            <button onclick="resetHimaSchedule()" class="text-[11px] font-bold text-blue-700 underline">Reset</button>
+          </div>
+          <p id="hima-reschedule-desc" class="text-slate-700 leading-relaxed">
+            Slot belajar malam digeser setelah rapat HIMA dan dipadatkan menjadi cicilan 20 menit agar target tidur 22.30 WIB tetap aman.
+          </p>
+        </div>
+
+        <!-- Linimasa Harian Gabungan -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-sm text-slate-900">Linimasa Hari Ini</h3>
+            <span class="text-[11px] font-semibold text-slate-500">Sore – Malam</span>
+          </div>
+
+          <div id="timeline-container" class="relative pl-4 border-l-2 border-blue-200 space-y-3.5">
+            <!-- Di-render otomatis oleh JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 4: INFO PROTOTYPE & RINGKASAN UTS -> MVP (Untuk Presentasi)
+           =================================================================== -->
+      <section id="tab-info-prototype" class="hidden space-y-3.5 pb-2">
+        <div class="bg-blue-900 text-white rounded-2xl p-4 shadow-md">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase">Pitch Deck Ringkas</span>
+          <h2 class="font-display font-extrabold text-base mt-1.5">Dari Riset UTS ke MVP "Tuntasin"</h2>
+          <p class="text-xs text-blue-100 mt-1 leading-relaxed">
+            Disusun oleh <strong>Achmad Rifky Ramadhan Tomagola</strong> (NIM 2501022622) • Mahasiswa Teknologi Pendidikan UNNES Semester 3.
+          </p>
+        </div>
+
+        <!-- Kartu 1: Problem & Evidence dari PDF UTS -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="font-display font-bold text-xs uppercase tracking-wider text-blue-700">1. Validasi Masalah (Data UTS)</h3>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <p class="font-display font-extrabold text-sm text-blue-700">4–8x</p>
+              <p class="text-[10px] text-slate-500">Per semester</p>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <p class="font-display font-extrabold text-sm text-amber-600">7,3 / 10</p>
+              <p class="text-[10px] text-slate-500">Skor gangguan</p>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <p class="font-display font-extrabold text-sm text-rose-600">01–03 WIB</p>
+              <p class="text-[10px] text-slate-500">Jam begadang</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Dialami anak kos Tekpend UNNES (baik aktif HIMA maupun non-HIMA). Solusi lama (Catatan HP, WA, Google Calendar) gagal karena bergantung pada <strong>input manual</strong> dan <strong>pengingat mudah diabaikan</strong>.
+          </p>
+        </div>
+
+        <!-- Kartu 2: Pemetaan Narasumber N1, N2, N3 ke Fitur MVP -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="font-display font-bold text-xs uppercase tracking-wider text-blue-700">2. Pemetaan Masalah N1–N3 → Fitur</h3>
+
+          <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs">
+            <p class="font-bold text-slate-900">N1 (Bingung mulai, capek usai HIMA, lupa buka catatan)</p>
+            <p class="text-slate-600 mt-0.5">→ <strong>Filter "Capek Habis Rapat HIMA"</strong> + kartu <strong>"Kerjain Ini Dulu!"</strong> berisi langkah awal 5–10 menit.</p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100 text-xs">
+            <p class="font-bold text-slate-900">N2 (Jadwal berantakan saat rapat HIMA tambahan)</p>
+            <p class="text-slate-600 mt-0.5">→ <strong>Jadwal Gabungan</strong> + tombol 1-klik <strong>"Ada Rapat HIMA Mendadak"</strong> yang menggeser slot belajar otomatis.</p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100 text-xs">
+            <p class="font-bold text-slate-900">N3 (Bingung prioritas, menunda, info tertimbun chat WA)</p>
+            <p class="text-slate-600 mt-0.5">→ <strong>Tempel Chat WA</strong> (ekstrak otomatis) + <strong>Timer Fokus 25 Menit</strong> + <strong>Simulasi Pengingat WA</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Kartu 3: Strategi MVP & Validasi Pasar (Rp0 Willingness to Pay) -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="font-display font-bold text-xs uppercase tracking-wider text-blue-700">3. Strategi MVP & Model Keberlanjutan</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Karena 3/3 narasumber belum mengeluarkan biaya (<strong>Rp0</strong>), MVP dirilis sebagai <strong>Web App Ringan Gratis</strong> untuk mahasiswa UNNES.
+          </p>
+          <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+            <li><strong>Metrik Validasi 1:</strong> ≥70% mahasiswa input tugas via Tempel WA dalam &lt;30 detik.</li>
+            <li><strong>Metrik Validasi 2:</strong> Retensi pemakaian &gt;7 hari (tidak ditinggal seperti planner manual).</li>
+            <li><strong>Peluang Monetisasi:</strong> Kolaborasi organisasi kampus (HIMA/BEM), sponsor alat belajar, & paket Pro integrasi bot WA otomatis.</li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =====================================================================
+         NAVIGASI BAWAH (4 Tab Utama)
+         ===================================================================== -->
+    <nav class="bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shrink-0 z-20">
+      <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-blue-700 bg-blue-50 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px]">Beranda</span>
+      </button>
+
+      <button onclick="switchTab('input-wa')" id="nav-input-wa" class="nav-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        <span class="text-[10px]">Input WA</span>
+      </button>
+
+      <button onclick="switchTab('jadwal-hima')" id="nav-jadwal-hima" class="nav-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10px]">Jadwal HIMA</span>
+      </button>
+
+      <button onclick="switchTab('info-prototype')" id="nav-info-prototype" class="nav-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <span class="text-[10px]">Info MVP</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         MODAL 1: POMODORO FOKUS TIMER (Anti-Menunda)
+         ===================================================================== -->
+    <div id="pomodoro-modal" class="hidden absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl border border-slate-200 text-center space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="pomo-mode-badge" class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold">
+            ⏱️ Mode Fokus Anti-Menunda
+          </span>
+          <button onclick="closePomodoroModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+        </div>
+
+        <div>
+          <p id="pomo-course-name" class="text-xs font-bold text-blue-700">Evaluasi Pembelajaran</p>
+          <h3 id="pomo-task-title" class="font-display font-extrabold text-base text-slate-900 mt-0.5 line-clamp-2">Instrumen Tes & Rubrik Penilaian</h3>
+        </div>
+
+        <!-- Lingkaran Timer SVG -->
+        <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" stroke="#E2E8F0" stroke-width="8" fill="none" />
+            <circle id="pomo-progress-ring" cx="60" cy="60" r="52" stroke="#1D4ED8" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="326.72" stroke-dashoffset="0" class="transition-all duration-500" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="pomo-time-display" class="font-display font-extrabold text-3xl text-slate-900 tracking-tight">25:00</span>
+            <span id="pomo-status-label" class="text-[11px] font-semibold text-slate-500 mt-0.5">Siap mulai mencicil</span>
+          </div>
+        </div>
+
+        <!-- Langkah Kecil Pertama -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-left">
+          <p class="text-[10px] font-extrabold text-amber-800 uppercase">Langkah Pertama (Biar Nggak Bingung):</p>
+          <p id="pomo-micro-step" class="text-xs text-slate-700 mt-0.5 leading-snug">Buka dokumen kisi-kisi & tulis 3 indikator soal dulu.</p>
+        </div>
+
+        <!-- Tombol Kontrol Timer -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="pomo-toggle-btn" onclick="togglePomodoroTimer()" class="py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow transition">
+            ▶ Mulai Timer
+          </button>
+          <button onclick="fastForwardPomodoro()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition" title="Percepat waktu untuk demo presentasi">
+            ⏩ Simulasi -5 Mnt
+          </button>
+        </div>
+
+        <button onclick="completeTaskFromPomodoro()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+          ✓ Selesai & Tandai Tugas Tuntas
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: ADA RAPAT HIMA MENDADAK (Solusi N2)
+         ===================================================================== -->
+    <div id="sudden-hima-modal" class="hidden absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold">🚨 Penyesuaian Jadwal Otomatis</span>
+          <button onclick="closeSuddenHimaModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+        </div>
+
+        <div>
+          <h3 class="font-display font-extrabold text-base text-slate-900">Ada Rapat HIMA Mendadak?</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Pilih agenda mendadak malam ini. Tuntasin akan otomatis menggeser jadwal belajar tanpa menabrak jam tidur 22.30 WIB.</p>
+        </div>
+
+        <div class="space-y-2">
+          <button onclick="applySuddenHimaMeeting('Rapat Evaluasi Proker HIMA TP', '19.30 – 20.45 WIB')" class="w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-blue-600 hover:bg-blue-50/50 transition">
+            <p class="text-xs font-bold text-slate-900">1. Rapat Evaluasi Proker HIMA TP</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Pukul 19.30 – 20.45 WIB • Otomatis geser belajar ke 20.55 WIB</p>
+          </button>
+
+          <button onclick="applySuddenHimaMeeting('Kumpul Panitia Seminar Tekpend', '19.00 – 20.30 WIB')" class="w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-blue-600 hover:bg-blue-50/50 transition">
+            <p class="text-xs font-bold text-slate-900">2. Kumpul Panitia Seminar Tekpend</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Pukul 19.00 – 20.30 WIB • Otomatis geser belajar ke 20.45 WIB</p>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =======================================================================
+       LOGIKA INTERAKTIF APLIKASI "TUNTASIN"
+       ======================================================================= -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STATE APLIKASI & DATA REALISTIS TEKPEND UNNES SEMESTER 3
+    // -----------------------------------------------------------------------
+    let appState = {
+      activeTab: 'beranda',
+      energyMode: 'full', // 'full' | 'tired'
+      hasSuddenHima: false,
+      suddenHimaTitle: '',
+      suddenHimaTime: '',
+      parsedDraft: null,
+      activePomodoroTaskId: null,
+      pomoSecondsRemaining: 25 * 60,
+      pomoTotalSeconds: 25 * 60,
+      pomoRunning: false,
+      pomoInterval: null,
+      tasks: [
+        {
+          id: 1,
+          title: 'Instrumen Tes & Rubrik Penilaian',
+          course: 'Evaluasi Pembelajaran',
+          deadlineLabel: 'Hari ini, 23.59 WIB',
+          hoursLeft: 4,
+          durationMins: 35,
+          difficulty: 'Berat',
+          energyFit: 'full',
+          microStep: 'Buka template kisi-kisi & tulis 3 indikator soal pilihan ganda dulu (10 mnt).',
+          completed: false
+        },
+        {
+          id: 2,
+          title: 'Review Silabus & Tujuan Pembelajaran (ABCD)',
+          course: 'Desain Pembelajaran',
+          deadlineLabel: 'Besok, 13.00 WIB',
+          hoursLeft: 17,
+          durationMins: 20,
+          difficulty: 'Ringan',
+          energyFit: 'tired',
+          microStep: 'Cek 1 CP/KD di modul, lalu rapikan rumusan Audience-Behavior-Condition-Degree.',
+          completed: false
+        },
+        {
+          id: 3,
+          title: 'Storyboard Video Pembelajaran 3 Menit',
+          course: 'Pengembangan Media Audio/Video',
+          deadlineLabel: 'Kamis, 21.00 WIB',
+          hoursLeft: 45,
+          durationMins: 30,
+          difficulty: 'Sedang',
+          energyFit: 'full',
+          microStep: 'Buat sketsa kasar 4 scene pembuka + catatan narasi voice-over singkat.',
+          completed: false
+        },
+        {
+          id: 4,
+          title: 'Rangkuman Teori Belajar Konstruktivistik',
+          course: 'Landasan Teknologi Pendidikan',
+          deadlineLabel: 'Selesai kemarin',
+          hoursLeft: 99,
+          durationMins: 25,
+          difficulty: 'Ringan',
+          energyFit: 'tired',
+          microStep: 'Sudah diunggah ke Elena UNNES.',
+          completed: true
+        }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. AUDIO FEEDBACK RINGAN (Web Audio API - Tanpa URL Eksternal)
+    // -----------------------------------------------------------------------
+    function playSoftChime(type = 'ping') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12); // E5
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(784, ctx.currentTime); // G5
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.25);
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir autoplay audio sebelum interaksi
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. SISTEM NOTIFIKASI TOAST IN-APP (Pengganti alert())
+    // -----------------------------------------------------------------------
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        amber: 'bg-amber-500 text-slate-950 border-amber-300 font-bold'
+      };
+      toast.className = `px-3.5 py-2.5 rounded-xl text-xs shadow-lg border ${colors[variant] || colors.info} transition-all duration-300 transform translate-y-2 opacity-0 max-w-[92%] text-center`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. ALGORITMA AUTO-PRIORITAS ("KERJAIN INI DULU!")
+    // -----------------------------------------------------------------------
+    function getPrioritizedTasks() {
+      const active = appState.tasks.filter(t => !t.completed);
+      const completed = appState.tasks.filter(t => t.completed);
+
+      active.sort((a, b) => {
+        if (appState.energyMode === 'tired') {
+          // Saat capek habis rapat HIMA: utamakan tugas ringan/durasi singkat agar tetap jalan tanpa begadang
+          const scoreA = (a.difficulty === 'Ringan' ? -30 : a.difficulty === 'Sedang' ? -10 : 15) + a.hoursLeft * 0.5;
+          const scoreB = (b.difficulty === 'Ringan' ? -30 : b.difficulty === 'Sedang' ? -10 : 15) + b.hoursLeft * 0.5;
+          return scoreA - scoreB;
+        } else {
+          // Saat energi full: utamakan deadline terdekat & bobot tugas berat
+          const weightA = a.difficulty === 'Berat' ? -8 : a.difficulty === 'Sedang' ? -4 : 0;
+          const weightB = b.difficulty === 'Berat' ? -8 : b.difficulty === 'Sedang' ? -4 : 0;
+          return (a.hoursLeft + weightA) - (b.hoursLeft + weightB);
+        }
+      });
+
+      return { active, completed };
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. FILTER KONDISI ENERGI ("ENERGI FULL" VS "CAPEK HABIS RAPAT HIMA")
+    // -----------------------------------------------------------------------
+    function setEnergyMode(mode) {
+      appState.energyMode = mode;
+      const btnFull = document.getElementById('btn-energy-full');
+      const btnTired = document.getElementById('btn-energy-tired');
+
+      if (mode === 'full') {
+        btnFull.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-amber-400 text-slate-950 shadow-sm';
+        btnTired.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-blue-100 hover:bg-white/10';
+        showToast('⚡ Mode Energi Full: Tugas paling mendesak diprioritaskan!', 'info');
+      } else {
+        btnTired.className = 'py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-amber-400 text-slate-950 shadow-sm';
+        btnFull.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-blue-100 hover:bg-white/10';
+        showToast('😴 Mode Capek HIMA: Rekomendasi disesuaikan ke tugas ringan/cicilan 15 mnt!', 'amber');
+      }
+
+      renderApp();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. NAVIGASI ANTAR TAB
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      const tabs = ['beranda', 'input-wa', 'jadwal-hima', 'info-prototype'];
+
+      tabs.forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          navBtn.className = 'nav-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-blue-700 bg-blue-50 font-bold transition';
+        } else {
+          section.classList.add('hidden');
+          navBtn.className = 'nav-btn py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-medium transition';
+        }
+      });
+
+      document.getElementById('main-scroll-area').scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. POMODORO FOCUS TIMER INTERAKTIF
+    // -----------------------------------------------------------------------
+    function openPomodoroModal(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      stopPomodoroInterval();
+      appState.activePomodoroTaskId = task.id;
+
+      // Jika mode capek habis rapat HIMA, durasi cicilan otomatis dipangkas jadi 15 menit agar tidak terasa berat
+      const mins = appState.energyMode === 'tired' ? 15 : 25;
+      appState.pomoTotalSeconds = mins * 60;
+      appState.pomoSecondsRemaining = mins * 60;
+      appState.pomoRunning = false;
+
+      document.getElementById('pomo-mode-badge').textContent =
+        appState.energyMode === 'tired' ? '😴 Mode Cicil Ringan 15 Menit' : '⚡ Mode Fokus 25 Menit';
+      document.getElementById('pomo-course-name').textContent = task.course;
+      document.getElementById('pomo-task-title').textContent = task.title;
+      document.getElementById('pomo-micro-step').textContent = task.microStep;
+      document.getElementById('pomo-toggle-btn').textContent = '▶ Mulai Timer';
+      document.getElementById('pomo-status-label').textContent = 'Siap mulai mencicil';
+
+      updatePomodoroDisplay();
+      document.getElementById('pomodoro-modal').classList.remove('hidden');
+    }
+
+    function closePomodoroModal() {
+      stopPomodoroInterval();
+      document.getElementById('pomodoro-modal').classList.add('hidden');
+    }
+
+    function stopPomodoroInterval() {
+      if (appState.pomoInterval) {
+        clearInterval(appState.pomoInterval);
+        appState.pomoInterval = null;
+      }
+      appState.pomoRunning = false;
+    }
+
+    function togglePomodoroTimer() {
+      const btn = document.getElementById('pomo-toggle-btn');
+      const label = document.getElementById('pomo-status-label');
+
+      if (appState.pomoRunning) {
+        stopPomodoroInterval();
+        btn.textContent = '▶ Lanjutkan';
+        label.textContent = 'Timer dijeda sebentar';
+      } else {
+        appState.pomoRunning = true;
+        playSoftChime('ping');
+        btn.textContent = '⏸ Jeda Timer';
+        label.textContent = 'Fokus berjalan... jauhkan distraksi HP!';
+
+        appState.pomoInterval = setInterval(() => {
+          if (appState.pomoSecondsRemaining > 0) {
+            appState.pomoSecondsRemaining -= 1;
+            updatePomodoroDisplay();
+          } else {
+            stopPomodoroInterval();
+            playSoftChime('success');
+            label.textContent = '🎉 Sesi Fokus Selesai!';
+            btn.textContent = '▶ Ulangi Sesi';
+            showToast('🎉 Mantap! 1 sesi fokus selesai tanpa menunda.', 'success');
+          }
+        }, 1000);
+      }
+    }
+
+    function fastForwardPomodoro() {
+      appState.pomoSecondsRemaining = Math.max(0, appState.pomoSecondsRemaining - 300);
+      updatePomodoroDisplay();
+      if (appState.pomoSecondsRemaining === 0) {
+        stopPomodoroInterval();
+        playSoftChime('success');
+        document.getElementById('pomo-status-label').textContent = '🎉 Sesi Fokus Selesai!';
+        document.getElementById('pomo-toggle-btn').textContent = '▶ Ulangi Sesi';
+        showToast('🎉 Sesi fokus selesai! Tugas makin dekat tuntas.', 'success');
+      } else {
+        showToast('⏩ Simulasi demo: waktu dipercepat 5 menit', 'info');
+      }
+    }
+
+    function updatePomodoroDisplay() {
+      const mins = Math.floor(appState.pomoSecondsRemaining / 60);
+      const secs = appState.pomoSecondsRemaining % 60;
+      document.getElementById('pomo-time-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const circumference = 326.72;
+      const ratio = appState.pomoSecondsRemaining / appState.pomoTotalSeconds;
+      const offset = circumference * (1 - ratio);
+      document.getElementById('pomo-progress-ring').style.strokeDashoffset = offset;
+    }
+
+    function completeTaskFromPomodoro() {
+      if (appState.activePomodoroTaskId) {
+        markTaskCompleted(appState.activePomodoroTaskId);
+      }
+      closePomodoroModal();
+    }
+
+    function markTaskCompleted(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.completed = !task.completed;
+      if (task.completed) {
+        playSoftChime('success');
+        showToast(`✅ "${task.title}" ditandai selesai! Tidur makin aman.`, 'success');
+      } else {
+        showToast(`↩️ "${task.title}" dikembalikan ke antrean aktif.`, 'info');
+      }
+      renderApp();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INPUT KILAT DARI CHAT WA (PARSING OTOMATIS PESAN DOSEN / KOMTING)
+    // -----------------------------------------------------------------------
+    function fillWaPreset(presetNumber) {
+      const textarea = document.getElementById('wa-raw-input');
+      if (presetNumber === 1) {
+        textarea.value = `[Info Komting Tekpend 3A] Teman-teman diingatkan tugas RPP Digital & Analisis Kurikulum untuk matkul Desain Pembelajaran dikumpulkan BESOK jam 21.00 WIB di Elena UNNES ya. Jangan telat!`;
+      } else {
+        textarea.value = `Assalamualaikum mahasiswa TP Sem 3. Untuk mata kuliah Pengembangan Media Audio/Video, silakan unggah revisi naskah & storyboard video pembelajaran maksimal LUSA pukul 23.59 WIB. Kerjakan bertahap.`;
+      }
+      parseWaMessage();
+    }
+
+    function parseWaMessage() {
+      const raw = document.getElementById('wa-raw-input').value.trim();
+      if (!raw) {
+        showToast('Tempel pesan chat WA dulu atau klik tombol contoh di atas ya!', 'amber');
+        return;
+      }
+
+      const lower = raw.toLowerCase();
+
+      // Deteksi Mata Kuliah Tekpend UNNES Sem 3
+      let detectedCourse = 'Mata Kuliah Tekpend Sem 3';
+      if (lower.includes('desain pembelajaran') || lower.includes('rpp') || lower.includes('kurikulum')) {
+        detectedCourse = 'Desain Pembelajaran';
+      } else if (lower.includes('audio') || lower.includes('video') || lower.includes('storyboard') || lower.includes('media')) {
+        detectedCourse = 'Pengembangan Media Audio/Video';
+      } else if (lower.includes('evaluasi') || lower.includes('rubrik') || lower.includes('instrumen')) {
+        detectedCourse = 'Evaluasi Pembelajaran';
+      } else if (lower.includes('landasan') || lower.includes('teori')) {
+        detectedCourse = 'Landasan Teknologi Pendidikan';
+      }
+
+      // Deteksi Judul Tugas
+      let detectedTitle = 'Tugas Kuliah dari Grup WA';
+      if (lower.includes('rpp digital')) {
+        detectedTitle = 'RPP Digital & Analisis Kurikulum';
+      } else if (lower.includes('storyboard')) {
+        detectedTitle = 'Revisi Naskah & Storyboard Video';
+      } else if (lower.includes('makalah')) {
+        detectedTitle = 'Penyusunan Makalah Kelompok';
+      } else if (lower.includes('presentasi') || lower.includes('ppt')) {
+        detectedTitle = 'Slide Presentasi & Bahan Tayang';
+      } else {
+        // Ambil potongan kalimat setelah kata "tugas" jika ada
+        const match = raw.match(/tugas\s+([^.,\n]{5,45})/i);
+        if (match && match[1]) {
+          detectedTitle = match[1].trim();
+          detectedTitle = detectedTitle.charAt(0).toUpperCase() + detectedTitle.slice(1);
+        }
+      }
+
+      // Deteksi Deadline & Jam
+      let timePart = '23.59 WIB';
+      const timeMatch = raw.match(/(\d{1,2}[.:]\d{2})/);
+      if (timeMatch) {
+        timePart = `${timeMatch[1].replace(':', '.')} WIB`;
+      }
+
+      let dayPart = 'Besok';
+      let hoursLeft = 18;
+      if (lower.includes('hari ini') || lower.includes('malam ini')) {
+        dayPart = 'Hari ini';
+        hoursLeft = 4;
+      } else if (lower.includes('lusa')) {
+        dayPart = 'Lusa';
+        hoursLeft = 42;
+      } else if (lower.includes('besok')) {
+        dayPart = 'Besok';
+        hoursLeft = 18;
+      }
+
+      const deadlineLabel = `${dayPart}, ${timePart}`;
+      const isUrgent = hoursLeft <= 18;
+
+      appState.parsedDraft = {
+        title: detectedTitle,
+        course: detectedCourse,
+        deadlineLabel,
+        hoursLeft,
+        durationMins: isUrgent ? 30 : 25,
+        difficulty: isUrgent ? 'Sedang' : 'Ringan',
+        energyFit: isUrgent ? 'full' : 'tired',
+        microStep: `Buka instruksi dari WA & buat kerangka utama ${detectedTitle} selama 10 menit pertama.`
+      };
+
+      document.getElementById('parsed-title').textContent = appState.parsedDraft.title;
+      document.getElementById('parsed-course').textContent = appState.parsedDraft.course;
+      document.getElementById('parsed-deadline').textContent = appState.parsedDraft.deadlineLabel;
+      document.getElementById('parsed-effort').textContent = `${appState.parsedDraft.difficulty} • Cicil ${appState.parsedDraft.durationMins} mnt`;
+
+      document.getElementById('wa-parsed-preview').classList.remove('hidden');
+      playSoftChime('ping');
+    }
+
+    function confirmAddParsedTask() {
+      if (!appState.parsedDraft) return;
+      const newTask = {
+        id: Date.now(),
+        ...appState.parsedDraft,
+        completed: false
+      };
+      appState.tasks.unshift(newTask);
+      appState.parsedDraft = null;
+      document.getElementById('wa-raw-input').value = '';
+      document.getElementById('wa-parsed-preview').classList.add('hidden');
+
+      playSoftChime('success');
+      showToast(`✨ "${newTask.title}" masuk ke daftar prioritas otomatis!`, 'success');
+      switchTab('beranda');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. JADWAL GABUNGAN KULIAH & HIMA + RAPAT HIMA MENDADAK (Solusi N2)
+    // -----------------------------------------------------------------------
+    function openSuddenHimaModal() {
+      document.getElementById('sudden-hima-modal').classList.remove('hidden');
+    }
+
+    function closeSuddenHimaModal() {
+      document.getElementById('sudden-hima-modal').classList.add('hidden');
+    }
+
+    function applySuddenHimaMeeting(title, timeRange) {
+      appState.hasSuddenHima = true;
+      appState.suddenHimaTitle = title;
+      appState.suddenHimaTime = timeRange;
+      closeSuddenHimaModal();
+
+      playSoftChime('success');
+      showToast('🚨 Rapat HIMA masuk! Jadwal belajar malam digeser otomatis.', 'amber');
+      renderApp();
+    }
+
+    function resetHimaSchedule() {
+      appState.hasSuddenHima = false;
+      appState.suddenHimaTitle = '';
+      appState.suddenHimaTime = '';
+      showToast('↩️ Simulasi rapat mendadak direset ke jadwal awal.', 'info');
+      renderApp();
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. SIMULASI PENGINGAT WA ANTI-DIABAIKAN
+    // -----------------------------------------------------------------------
+    function triggerWaReminder() {
+      const { active } = getPrioritizedTasks();
+      const topTask = active[0];
+      const bodyEl = document.getElementById('wa-notif-body');
+
+      if (topTask) {
+        bodyEl.textContent = `⚠️ Deadline ${topTask.course} (${topTask.deadlineLabel}) makin dekat! Cicil ${appState.energyMode === 'tired' ? '15' : '20'} menit "${topTask.title}" sekarang biar nggak begadang sampai jam 2 pagi 😴🚫`;
+      } else {
+        bodyEl.textContent = `🎉 Semua tugas Tekpend hari ini sudah tuntas! Kamu bisa tidur tepat waktu sebelum 22.30 WIB.`;
+      }
+
+      document.getElementById('wa-notification-banner').classList.remove('hidden');
+      playSoftChime('ping');
+    }
+
+    function hideWaNotification() {
+      document.getElementById('wa-notification-banner').classList.add('hidden');
+    }
+
+    function handleWaActionNow() {
+      hideWaNotification();
+      const { active } = getPrioritizedTasks();
+      if (active[0]) {
+        switchTab('beranda');
+        openPomodoroModal(active[0].id);
+      }
+    }
+
+    function handleWaSnooze() {
+      hideWaNotification();
+      document.getElementById('snooze-badge').classList.remove('hidden');
+      showToast('⏰ Pengingat WA dijadwalkan ulang 30 menit lagi (sebelum jam 22.00 WIB).', 'info');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. RENDER DINAMIS SELURUH KOMPONEN UI
+    // -----------------------------------------------------------------------
+    function renderApp() {
+      const { active, completed } = getPrioritizedTasks();
+      const topTask = active[0];
+
+      // A. Update Status Target Tidur di Header
+      const totalMinsRemaining = active.reduce((sum, t) => sum + t.durationMins, 0);
+      const sleepEstimateEl = document.getElementById('sleep-estimate-text');
+      const sleepPillEl = document.getElementById('sleep-status-pill');
+
+      if (active.length === 0) {
+        sleepEstimateEl.textContent = 'Semua tugas beres! Siap tidur nyenyak sebelum 22.30 WIB.';
+        sleepPillEl.textContent = 'TUNTAS';
+        sleepPillEl.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-[10px] font-bold';
+      } else if (totalMinsRemaining <= 95) {
+        const estHour = appState.hasSuddenHima ? '21.50' : '21.15';
+        sleepEstimateEl.textContent = `Estimasi selesai cicilan hari ini: ${estHour} WIB (Sebelum 22.30)`;
+        sleepPillEl.textContent = 'AMAN';
+        sleepPillEl.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold';
+      } else {
+        sleepEstimateEl.textContent = `Ada ${active.length} tugas menumpuk — cicil sekarang agar tidak lewat 22.30 WIB!`;
+        sleepPillEl.textContent = 'WASPADA';
+        sleepPillEl.className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 text-amber-200 border border-amber-400/40 text-[10px] font-bold';
+      }
+
+      // B. Render Kartu Sorotan "Kerjain Ini Dulu!"
+      const heroContent = document.getElementById('hero-task-content');
+      const heroReason = document.getElementById('hero-reason-badge');
+
+      if (topTask) {
+        const focusDuration = appState.energyMode === 'tired' ? 15 : 25;
+        heroReason.textContent = appState.energyMode === 'tired'
+          ? '😴 Cocok Saat Capek HIMA'
+          : `⏰ ${topTask.deadlineLabel}`;
+
+        heroContent.innerHTML = `
+          <div class="space-y-3">
+            <div>
+              <p class="text-xs font-bold text-blue-700">${topTask.course}</p>
+              <h2 class="font-display font-extrabold text-base sm:text-lg text-slate-900 leading-snug mt-0.5">
+                ${topTask.title}
+              </h2>
+              <div class="flex flex-wrap items-center gap-2 mt-1.5 text-[11px] text-slate-600">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 font-semibold">⏳ ${topTask.deadlineLabel}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 font-semibold">⚡ Beban: ${topTask.difficulty}</span>
+              </div>
+            </div>
+
+            <!-- Panduan Langkah Kecil Pertama (Menjawab N1 & N3 yang bingung mulai) -->
+            <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-2.5">
+              <p class="text-[10px] font-extrabold text-blue-800 uppercase tracking-wide">💡 Mulai dari langkah kecil ini:</p>
+              <p class="text-xs text-slate-700 mt-0.5 leading-relaxed">${topTask.microStep}</p>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="grid grid-cols-3 gap-2 pt-0.5">
+              <button onclick="openPomodoroModal(${topTask.id})" class="col-span-2 py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.98] text-white font-bold text-xs shadow-md shadow-blue-700/20 transition flex items-center justify-center gap-1.5">
+                <span>⏱️ Mulai Fokus ${focusDuration} Menit</span>
+              </button>
+              <button onclick="markTaskCompleted(${topTask.id})" class="col-span-1 py-2.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-800 border border-emerald-300 font-bold text-xs transition flex items-center justify-center gap-1">
+                <span>✓ Selesai</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        heroReason.textContent = '🎉 Target Tercapai';
+        heroContent.innerHTML = `
+          <div class="text-center py-3 space-y-2">
+            <p class="text-2xl">🥳</p>
+            <h2 class="font-display font-extrabold text-base text-slate-900">Semua Tugas Sudah Tuntas!</h2>
+            <p class="text-xs text-slate-600">Tidak ada tugas mendesak tersisa. Istirahat cukup sebelum 22.30 WIB ya!</p>
+          </div>
+        `;
+      }
+
+      // C. Render Antrean Tugas Kuliah
+      document.getElementById('task-counter-badge').textContent = `${active.length} Aktif • ${completed.length} Selesai`;
+      const listContainer = document.getElementById('task-list-container');
+      const allOrdered = [...active, ...completed];
+
+      listContainer.innerHTML = allOrdered.map((task, idx) => {
+        const isTop = !task.completed && idx === 0;
+        const badgeColor = task.difficulty === 'Berat'
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : task.difficulty === 'Sedang'
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border ${task.completed ? 'border-slate-200/70 opacity-65' : isTop ? 'border-blue-300 shadow-sm' : 'border-slate-200'} transition flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <button onclick="markTaskCompleted(${task.id})" class="mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${task.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-blue-600'}" aria-label="Tandai selesai">
+                ${task.completed ? '<span class="text-[11px] font-bold">✓</span>' : ''}
+              </button>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold text-blue-700">${task.course}</span>
+                  ${isTop ? '<span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold">PRIORITAS #1</span>' : ''}
+                </div>
+                <p class="text-xs sm:text-[13px] font-bold text-slate-900 mt-0.5 ${task.completed ? 'line-through text-slate-500' : ''}">${task.title}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="text-[10px] font-medium text-slate-500">🕒 ${task.deadlineLabel}</span>
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${badgeColor}">${task.difficulty} (${task.durationMins}m)</span>
+                </div>
+              </div>
+            </div>
+
+            ${!task.completed ? `
+              <button onclick="openPomodoroModal(${task.id})" class="shrink-0 p-2 rounded-xl bg-slate-100 hover:bg-blue-100 text-blue-700 transition" title="Mulai Fokus">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // D. Render Linimasa Gabungan Kuliah & HIMA (Tab 3)
+      renderTimeline(active);
+    }
+
+    function renderTimeline(activeTasks) {
+      const timelineEl = document.getElementById('timeline-container');
+      const alertBox = document.getElementById('hima-reschedule-alert');
+      const alertDesc = document.getElementById('hima-reschedule-desc');
+
+      const firstTaskName = activeTasks[0] ? activeTasks[0].title : 'Review Materi Kuliah';
+      const secondTaskName = activeTasks[1] ? activeTasks[1].title : 'Persiapan Kuliah Besok';
+
+      let items = [];
+
+      if (!appState.hasSuddenHima) {
+        alertBox.classList.add('hidden');
+        items = [
+          {
+            time: '16.00 – 17.30 WIB',
+            title: 'Rapat Rutin Divisi HIMA Tekpend',
+            tag: 'Agenda HIMA',
+            tagClass: 'bg-amber-100 text-amber-900',
+            dotClass: 'bg-amber-500',
+            desc: 'Sekretariat HIMA TP FIP UNNES'
+          },
+          {
+            time: '18.00 – 19.30 WIB',
+            title: 'ISOMA & Istirahat di Kos',
+            tag: 'Jeda Energi',
+            tagClass: 'bg-slate-100 text-slate-700',
+            dotClass: 'bg-slate-400',
+            desc: 'Makan malam & bersih-bersih'
+          },
+          {
+            time: '19.30 – 20.15 WIB',
+            title: `Cicil Tugas #1: ${firstTaskName}`,
+            tag: 'Slot Belajar Otomatis',
+            tagClass: 'bg-blue-100 text-blue-800',
+            dotClass: 'bg-blue-700',
+            desc: 'Fokus 25 menit + istirahat 5 menit'
+          },
+          {
+            time: '20.25 – 20.55 WIB',
+            title: `Cicil Tugas #2: ${secondTaskName}`,
+            tag: 'Slot Belajar Otomatis',
+            tagClass: 'bg-blue-100 text-blue-800',
+            dotClass: 'bg-blue-700',
+            desc: 'Cicilan ringan sebelum tutup buku'
+          },
+          {
+            time: '22.30 WIB',
+            title: 'Target Tidur Sehat • Anti-Begadang',
+            tag: 'Batas Maksimal',
+            tagClass: 'bg-emerald-100 text-emerald-800',
+            dotClass: 'bg-emerald-600',
+            desc: 'Masih ada waktu santai 1,5 jam sebelum tidur!'
+          }
+        ];
+      } else {
+        alertBox.classList.remove('hidden');
+        alertDesc.textContent = `Agenda "${appState.suddenHimaTitle}" (${appState.suddenHimaTime}) dimasukkan. Slot belajar otomatis digeser ke 20.55 WIB dan dipadatkan jadi cicilan mikro 20 menit agar tidur 22.30 WIB tetap aman.`;
+
+        items = [
+          {
+            time: '16.00 – 17.30 WIB',
+            title: 'Rapat Rutin Divisi HIMA Tekpend',
+            tag: 'Agenda HIMA',
+            tagClass: 'bg-amber-100 text-amber-900',
+            dotClass: 'bg-amber-500',
+            desc: 'Selesai tepat waktu'
+          },
+          {
+            time: appState.suddenHimaTime,
+            title: `🚨 ${appState.suddenHimaTitle}`,
+            tag: 'Rapat Mendadak',
+            tagClass: 'bg-rose-100 text-rose-800',
+            dotClass: 'bg-rose-600',
+            desc: 'Slot belajar malam otomatis digeser ke bawah'
+          },
+          {
+            time: '20.55 – 21.20 WIB',
+            title: `Cicil Mikro (20 mnt): ${firstTaskName}`,
+            tag: 'Digeser Otomatis',
+            tagClass: 'bg-blue-100 text-blue-800',
+            dotClass: 'bg-blue-700',
+            desc: 'Dipadatkan ke langkah paling penting saja'
+          },
+          {
+            time: '21.25 – 21.45 WIB',
+            title: `Cicil Ringan (15 mnt): ${secondTaskName}`,
+            tag: 'Digeser Otomatis',
+            tagClass: 'bg-blue-100 text-blue-800',
+            dotClass: 'bg-blue-700',
+            desc: 'Selesai jam 21.45 WIB — tetap aman!'
+          },
+          {
+            time: '22.30 WIB',
+            title: 'Target Tidur Sehat • Anti-Begadang',
+            tag: 'Tetap Aman ✓',
+            tagClass: 'bg-emerald-100 text-emerald-800',
+            dotClass: 'bg-emerald-600',
+            desc: 'Bebas begadang meski ada rapat HIMA mendadak!'
+          }
+        ];
+      }
+
+      timelineEl.innerHTML = items.map(item => `
+        <div class="relative">
+          <span class="absolute -left-[21px] top-1.5 w-3 h-3 rounded-full border-2 border-white ${item.dotClass} shadow-sm"></span>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-slate-700">${item.time}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.tagClass}">${item.tag}</span>
+            </div>
+            <p class="text-xs font-bold text-slate-900 mt-1">${item.title}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. INISIALISASI SAAT HALAMAN DIMUAT
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
